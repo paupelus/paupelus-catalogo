@@ -24,7 +24,7 @@ import {
   mostrarMensajeFormulario,
   limpiarMensajeFormulario,
   scrollAlFormulario
-} from './formularioProducto.js';
+} from './formularioProducto.js?v=2.2';
 
 import {
   cargarListaProductos,
@@ -33,12 +33,12 @@ import {
   obtenerProductoPorId,
   setCallbackEditar,
   inicializarBuscadorAdmin
-} from './listaProductos.js?v=2.1';
+} from './listaProductos.js?v=2.2';
 
 import {
   cargarReels,
   inicializarEventosReels
-} from './reels.js';
+} from './reels.js?v=2.2';
 
 import {
   inicializarAvisarLive
@@ -47,12 +47,12 @@ import {
 import {
   inicializarGaleriaAdmin,
   cargarListaGaleria
-} from './galeria.js';
+} from './galeria.js?v=2.2';
 
 import {
   inicializarTutorialesAdmin,
   cargarListaTutoriales
-} from './tutoriales.js';
+} from './tutoriales.js?v=2.2';
 
 // Elementos del DOM
 const loginForm = document.getElementById('loginForm');

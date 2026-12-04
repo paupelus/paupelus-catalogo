@@ -2,11 +2,10 @@
 // Inyecta dinámicamente Open Graph meta tags para productos específicos (?producto=UUID o ?peluca=UUID)
 // Permite que WhatsApp, Facebook, Instagram y Telegram muestren la foto real, nombre y precio de la peluca.
 
-const SUPABASE_URL = 'https://iisvihpihhawfrtrrpkz.supabase.co';
-const SUPABASE_KEY = 'sb_publishable__0Y98Ehh3nu42r2KLa3Xfg_RUSUpzyE';
+import { ensureD1Schema } from './_lib/d1Schema.js';
 
 export async function onRequest(context) {
-  const { request, next } = context;
+  const { request, next, env } = context;
   const url = new URL(request.url);
 
   const productoId = url.searchParams.get('producto') || url.searchParams.get('peluca');
@@ -25,26 +24,19 @@ export async function onRequest(context) {
   }
 
   try {
-    // Consultar el producto en Supabase REST API
-    const apiUrl = `${SUPABASE_URL}/rest/v1/productos?id=eq.${encodeURIComponent(productoId)}&select=id,nombre,precio,foto_url,video_url,descripcion,color,largo_cm,tipo,categoria,subcategoria&limit=1`;
-    
-    const sbRes = await fetch(apiUrl, {
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': `Bearer ${SUPABASE_KEY}`
-      }
-    });
-
-    if (!sbRes.ok) {
+    if (!env.DB) {
       return response;
     }
 
-    const items = await sbRes.json();
-    if (!items || items.length === 0) {
+    await ensureD1Schema(env.DB);
+    const prod = await env.DB
+      .prepare('SELECT id,nombre,precio,foto_url,video_url,descripcion,color,largo_cm,tipo,categoria,subcategoria FROM productos WHERE id = ? AND activo = 1 LIMIT 1')
+      .bind(productoId)
+      .first();
+
+    if (!prod) {
       return response;
     }
-
-    const prod = items[0];
 
     // Construcción del título legible para WhatsApp
     let tag = 'Peluca';

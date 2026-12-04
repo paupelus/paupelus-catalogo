@@ -1,4 +1,5 @@
 import { supabaseClient } from '../supabaseClient.js';
+import { uploadMediaToR2, deleteMediaByUrl } from './r2Storage.js';
 
 const productForm = document.getElementById('productForm');
 const categoriaInput = document.getElementById('categoria');
@@ -179,6 +180,8 @@ export async function guardarOActualizarProducto(fotoProcesadaBlob) {
 
   try {
     let foto_url = null;
+    const oldFotoUrl = esEdicion ? productoEditandoData?.foto_url : null;
+    let subioFotoNueva = false;
 
     if (fotoProcesadaBlob) {
       if (fotoStatus) {
@@ -186,20 +189,8 @@ export async function guardarOActualizarProducto(fotoProcesadaBlob) {
         fotoStatus.style.color = 'var(--gold-light)';
       }
       try {
-        const photoFileName = `${crypto.randomUUID()}.webp`;
-        const { error: photoErr } = await supabaseClient
-          .storage
-          .from('fotos-pelucas')
-          .upload(photoFileName, fotoProcesadaBlob, { contentType: 'image/webp' });
-
-        if (photoErr) throw photoErr;
-
-        const { data: photoData } = supabaseClient
-          .storage
-          .from('fotos-pelucas')
-          .getPublicUrl(photoFileName);
-
-        foto_url = photoData.publicUrl;
+        foto_url = await uploadMediaToR2(fotoProcesadaBlob, 'fotos-pelucas', `${crypto.randomUUID()}.webp`);
+        subioFotoNueva = true;
         if (fotoStatus) {
           fotoStatus.innerText = '✅ Foto subida';
           fotoStatus.style.color = '#6fcf97';
@@ -216,6 +207,8 @@ export async function guardarOActualizarProducto(fotoProcesadaBlob) {
     }
 
     let video_url = null;
+    const oldVideoUrl = esEdicion ? productoEditandoData?.video_url : null;
+    let subioVideoNuevo = false;
     const videoFile = videoInput ? videoInput.files[0] : null;
     if (videoFile) {
       if (videoStatus) {
@@ -223,21 +216,8 @@ export async function guardarOActualizarProducto(fotoProcesadaBlob) {
         videoStatus.style.color = 'var(--gold-light)';
       }
       try {
-        const cleanVideoName = videoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const videoFileName = `${crypto.randomUUID()}-${cleanVideoName}`;
-        const { error: vidErr } = await supabaseClient
-          .storage
-          .from('videos-pelucas')
-          .upload(videoFileName, videoFile);
-
-        if (vidErr) throw vidErr;
-
-        const { data: vidData } = supabaseClient
-          .storage
-          .from('videos-pelucas')
-          .getPublicUrl(videoFileName);
-
-        video_url = vidData.publicUrl;
+        video_url = await uploadMediaToR2(videoFile, 'videos-pelucas');
+        subioVideoNuevo = true;
         if (videoStatus) {
           videoStatus.innerText = '✅ Video subido';
           videoStatus.style.color = '#6fcf97';
@@ -280,6 +260,12 @@ export async function guardarOActualizarProducto(fotoProcesadaBlob) {
         .eq('id', productoEditandoId);
 
       if (updateErr) throw updateErr;
+      if (subioFotoNueva && oldFotoUrl && oldFotoUrl !== foto_url) {
+        await deleteMediaByUrl(oldFotoUrl);
+      }
+      if (subioVideoNuevo && oldVideoUrl && oldVideoUrl !== video_url) {
+        await deleteMediaByUrl(oldVideoUrl);
+      }
       mostrarMensajeFormulario(`¡Producto "${nombre}" actualizado con éxito!`);
     } else {
       const { error: insertErr } = await supabaseClient

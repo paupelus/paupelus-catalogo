@@ -1,4 +1,5 @@
 import { supabaseClient } from '../supabaseClient.js';
+import { uploadMediaToR2, deleteMediaByUrl } from './r2Storage.js';
 
 let tutorialEditandoId = null;
 let tutorialEditandoData = null;
@@ -57,30 +58,10 @@ function escapeHtml(str) {
 }
 
 /**
- * Extrae la ruta relativa de un archivo en el bucket 'videos-tutoriales'
- */
-function obtenerRutaBucket(url, bucket = 'videos-tutoriales') {
-  if (!url) return null;
-  const token = `/${bucket}/`;
-  const idx = url.indexOf(token);
-  if (idx !== -1) {
-    return decodeURIComponent(url.substring(idx + token.length).split('?')[0]);
-  }
-  return null;
-}
-
-/**
- * Borra un archivo del bucket
+ * Borra un archivo de R2 o de Supabase Storage (archivos heredados)
  */
 async function borrarArchivoBucket(url, bucket = 'videos-tutoriales') {
-  const ruta = obtenerRutaBucket(url, bucket);
-  if (!ruta) return;
-  try {
-    const { error } = await supabaseClient.storage.from(bucket).remove([ruta]);
-    if (error) console.warn(`Aviso al borrar ${ruta} de ${bucket}:`, error);
-  } catch (err) {
-    console.warn(`Error al intentar borrar ${ruta} de storage:`, err);
-  }
+  await deleteMediaByUrl(url, bucket);
 }
 
 /**
@@ -127,7 +108,7 @@ async function procesarPortadaAWebp(file) {
 }
 
 /**
- * Sube la portada procesada a videos-tutoriales/portadas/
+ * Sube la portada procesada a R2 en videos-tutoriales/portadas/
  */
 async function subirPortadaTutorial(file) {
   if (tutorialPortadaStatus) {
@@ -137,26 +118,14 @@ async function subirPortadaTutorial(file) {
 
   try {
     const webpBlob = await procesarPortadaAWebp(file);
-    const uniqueName = `portadas/${crypto.randomUUID()}.webp`;
-
-    const { error } = await supabaseClient
-      .storage
-      .from('videos-tutoriales')
-      .upload(uniqueName, webpBlob, { contentType: 'image/webp' });
-
-    if (error) throw error;
-
-    const { data: publicData } = supabaseClient
-      .storage
-      .from('videos-tutoriales')
-      .getPublicUrl(uniqueName);
+    const publicUrl = await uploadMediaToR2(webpBlob, 'videos-tutoriales/portadas', `${crypto.randomUUID()}.webp`);
 
     if (tutorialPortadaStatus) {
       tutorialPortadaStatus.innerText = '✅ Portada subida (WebP 800px)';
       tutorialPortadaStatus.style.color = '#6fcf97';
     }
 
-    return publicData.publicUrl;
+    return publicUrl;
   } catch (err) {
     if (tutorialPortadaStatus) {
       tutorialPortadaStatus.innerText = '❌ Error al procesar portada';
@@ -167,7 +136,7 @@ async function subirPortadaTutorial(file) {
 }
 
 /**
- * Sube el archivo de video a videos-tutoriales/videos/
+ * Sube el archivo de video a R2 en videos-tutoriales/videos/
  */
 async function subirVideoTutorial(file) {
   if (tutorialVideoStatus) {
@@ -176,27 +145,14 @@ async function subirVideoTutorial(file) {
   }
 
   try {
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const uniqueName = `videos/${crypto.randomUUID()}-${cleanFileName}`;
-
-    const { error } = await supabaseClient
-      .storage
-      .from('videos-tutoriales')
-      .upload(uniqueName, file);
-
-    if (error) throw error;
-
-    const { data: publicData } = supabaseClient
-      .storage
-      .from('videos-tutoriales')
-      .getPublicUrl(uniqueName);
+    const publicUrl = await uploadMediaToR2(file, 'videos-tutoriales/videos');
 
     if (tutorialVideoStatus) {
       tutorialVideoStatus.innerText = '✅ Video subido';
       tutorialVideoStatus.style.color = '#6fcf97';
     }
 
-    return publicData.publicUrl;
+    return publicUrl;
   } catch (err) {
     if (tutorialVideoStatus) {
       tutorialVideoStatus.innerText = '❌ Error al subir video';
@@ -498,17 +454,17 @@ export async function eliminarTutorial(id) {
 
   try {
     const tut = tutorialesCargados.find(item => String(item.id) === String(id));
-    if (tut) {
-      if (tut.video_url) await borrarArchivoBucket(tut.video_url, 'videos-tutoriales');
-      if (tut.portada_url) await borrarArchivoBucket(tut.portada_url, 'videos-tutoriales');
-    }
-
     const { error } = await supabaseClient
       .from('tutoriales')
       .delete()
       .eq('id', id);
 
     if (error) throw error;
+
+    if (tut) {
+      if (tut.video_url) await borrarArchivoBucket(tut.video_url, 'videos-tutoriales');
+      if (tut.portada_url) await borrarArchivoBucket(tut.portada_url, 'videos-tutoriales');
+    }
     await cargarListaTutoriales();
   } catch (err) {
     console.error('Error al eliminar tutorial:', err);

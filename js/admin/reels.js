@@ -1,4 +1,5 @@
 import { supabaseClient } from '../supabaseClient.js';
+import { uploadMediaToR2, deleteMediaByUrl } from './r2Storage.js';
 
 // Memoria local de los reels cargados
 let reelsCargados = {};
@@ -126,7 +127,8 @@ export async function guardarReel(posicion) {
   const file = fileInput?.files?.[0];
 
   const reelPrevio = reelsCargados[posicion];
-  let portada_url = reelPrevio?.portada_url || null;
+  const oldPortadaUrl = reelPrevio?.portada_url || null;
+  let portada_url = oldPortadaUrl;
 
   try {
     if (btnGuardar) {
@@ -134,31 +136,18 @@ export async function guardarReel(posicion) {
       btnGuardar.innerText = 'Guardando...';
     }
 
-    // 1. Subir archivo de portada nuevo si fue seleccionado
+    // 1. Subir archivo de portada nuevo a R2 si fue seleccionado
     if (file) {
       if (statusSpan) {
         statusSpan.innerText = '⏳ Subiendo portada...';
         statusSpan.style.color = 'var(--gold-light)';
       }
 
-      const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const uniqueName = `${crypto.randomUUID()}-${cleanFileName}`;
-
-      const { error: uploadError } = await supabaseClient
-        .storage
-        .from('portadas-reels')
-        .upload(uniqueName, file);
-
-      if (uploadError) {
+      try {
+        portada_url = await uploadMediaToR2(file, 'portadas-reels');
+      } catch (uploadError) {
         throw new Error(`Error al subir imagen: ${uploadError.message}`);
       }
-
-      const { data: publicData } = supabaseClient
-        .storage
-        .from('portadas-reels')
-        .getPublicUrl(uniqueName);
-
-      portada_url = publicData.publicUrl;
 
       if (statusSpan) {
         statusSpan.innerText = '✅ Portada subida';
@@ -187,6 +176,10 @@ export async function guardarReel(posicion) {
 
     if (upsertError) {
       throw new Error(`Error al guardar datos en la tabla: ${upsertError.message}`);
+    }
+
+    if (file && oldPortadaUrl && oldPortadaUrl !== portada_url) {
+      await deleteMediaByUrl(oldPortadaUrl);
     }
 
     reelsCargados[posicion] = upsertData || payload;

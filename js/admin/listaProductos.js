@@ -1,4 +1,5 @@
 import { supabaseClient } from '../supabaseClient.js';
+import { deleteMediaByUrl } from './r2Storage.js';
 
 const listaProductos = document.getElementById('listaProductos');
 const tabActivos = document.getElementById('tabActivos');
@@ -633,12 +634,15 @@ export function renderizarListaProductos() {
           btn.disabled = true;
           btn.innerText = 'Eliminando...';
           try {
+            const prod = obtenerProductoPorId(id);
             const { error: delErr } = await supabaseClient
               .from('productos')
               .delete()
               .eq('id', id);
 
             if (delErr) throw delErr;
+            if (prod?.foto_url) await deleteMediaByUrl(prod.foto_url);
+            if (prod?.video_url) await deleteMediaByUrl(prod.video_url);
             cargarListaProductos();
           } catch (err) {
             console.error('Error al eliminar definitivamente el producto:', err);

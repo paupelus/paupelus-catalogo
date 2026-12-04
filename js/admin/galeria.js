@@ -1,4 +1,5 @@
 import { supabaseClient } from '../supabaseClient.js';
+import { uploadMediaToR2, deleteMediaByUrl } from './r2Storage.js';
 
 let videoEditandoId = null;
 let videoEditandoData = null;
@@ -134,7 +135,7 @@ export function cargarVideoEnFormulario(video) {
 }
 
 /**
- * Sube archivo de video al bucket 'videos-galeria'
+ * Sube archivo de video a R2 en la carpeta 'videos-galeria'
  */
 async function subirVideoStorage(file) {
   if (galeriaVideoStatus) {
@@ -143,27 +144,14 @@ async function subirVideoStorage(file) {
   }
 
   try {
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const uniqueName = `${crypto.randomUUID()}-${cleanFileName}`;
-
-    const { error } = await supabaseClient
-      .storage
-      .from('videos-galeria')
-      .upload(uniqueName, file);
-
-    if (error) throw error;
-
-    const { data: publicData } = supabaseClient
-      .storage
-      .from('videos-galeria')
-      .getPublicUrl(uniqueName);
+    const publicUrl = await uploadMediaToR2(file, 'videos-galeria');
 
     if (galeriaVideoStatus) {
       galeriaVideoStatus.innerText = '✅ Video subido';
       galeriaVideoStatus.style.color = '#6fcf97';
     }
 
-    return publicData.publicUrl;
+    return publicUrl;
   } catch (err) {
     if (galeriaVideoStatus) {
       galeriaVideoStatus.innerText = '❌ Error al subir video';
@@ -174,7 +162,7 @@ async function subirVideoStorage(file) {
 }
 
 /**
- * Sube archivo de portada al bucket 'fotos-pelucas'
+ * Sube archivo de portada a R2 en la carpeta 'fotos-pelucas'
  */
 async function subirPortadaStorage(file) {
   if (galeriaPortadaStatus) {
@@ -183,27 +171,14 @@ async function subirPortadaStorage(file) {
   }
 
   try {
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const uniqueName = `portada-galeria-${crypto.randomUUID()}-${cleanFileName}`;
-
-    const { error } = await supabaseClient
-      .storage
-      .from('fotos-pelucas')
-      .upload(uniqueName, file);
-
-    if (error) throw error;
-
-    const { data: publicData } = supabaseClient
-      .storage
-      .from('fotos-pelucas')
-      .getPublicUrl(uniqueName);
+    const publicUrl = await uploadMediaToR2(file, 'fotos-pelucas');
 
     if (galeriaPortadaStatus) {
       galeriaPortadaStatus.innerText = '✅ Portada subida';
       galeriaPortadaStatus.style.color = '#6fcf97';
     }
 
-    return publicData.publicUrl;
+    return publicUrl;
   } catch (err) {
     if (galeriaPortadaStatus) {
       galeriaPortadaStatus.innerText = '❌ Error al subir portada';
@@ -246,6 +221,8 @@ export async function guardarOActualizarVideoGaleria() {
   try {
     let video_url = esEdicion ? videoEditandoData?.video_url : null;
     let portada_url = esEdicion ? videoEditandoData?.portada_url : null;
+    const oldVideoUrl = esEdicion ? videoEditandoData?.video_url : null;
+    const oldPortadaUrl = esEdicion ? videoEditandoData?.portada_url : null;
 
     // Subida de video si se seleccionó uno nuevo
     if (videoFile) {
@@ -273,6 +250,12 @@ export async function guardarOActualizarVideoGaleria() {
         .eq('id', videoEditandoId);
 
       if (updateErr) throw updateErr;
+      if (videoFile && oldVideoUrl && oldVideoUrl !== video_url) {
+        await deleteMediaByUrl(oldVideoUrl);
+      }
+      if (portadaFile && oldPortadaUrl && oldPortadaUrl !== portada_url) {
+        await deleteMediaByUrl(oldPortadaUrl);
+      }
       mostrarMensajeGaleria('¡Video actualizado con éxito!');
     } else {
       const { error: insertErr } = await supabaseClient
@@ -323,12 +306,16 @@ export async function eliminarVideoGaleria(id) {
   if (!confirmacion) return;
 
   try {
+    const videoItem = videosCargados.find(v => String(v.id) === String(id));
     const { error } = await supabaseClient
       .from('videos_promocionales')
       .delete()
       .eq('id', id);
 
     if (error) throw error;
+
+    if (videoItem?.video_url) await deleteMediaByUrl(videoItem.video_url);
+    if (videoItem?.portada_url) await deleteMediaByUrl(videoItem.portada_url);
 
     if (videoEditandoId === id) {
       resetearFormularioGaleria();
