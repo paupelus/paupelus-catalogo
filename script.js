@@ -146,7 +146,7 @@ function renderCatalog(filter = 'all', searchQuery = '', subcategoria = '') {
     <article class="product-card reveal" data-category="${item.category}" data-id="${item.id}">
       <div class="card-media-wrap" onclick="openProductModal('${item.id}')">
         <span class="card-badge">${item.tag}</span>
-        ${item.videoUrl ? `<span class="card-badge" onclick="event.stopPropagation(); openProductModal('${item.id}', 'video')" style="top:3.1rem; cursor:pointer; background:rgba(12,11,15,0.78); color:var(--gold-light); border:1px solid rgba(230,200,135,0.35); backdrop-filter:blur(6px);">▶ Video</span>` : ''}
+        ${item.videoUrl ? `<span class="card-badge card-badge-video" onclick="event.stopPropagation(); openProductModal('${item.id}', 'video')" style="top:3.1rem; cursor:pointer; background:rgba(12,11,15,0.78); color:var(--gold-light); border:1px solid rgba(230,200,135,0.4); backdrop-filter:blur(6px);">▶ Video</span>` : ''}
         ${item.numero_exhibicion != null ? `<span class="card-badge card-badge-live" style="left:auto; right:1rem; background:rgba(212,175,55,0.9); color:#0c0b0f; font-weight:700; border:none; box-shadow:0 2px 8px rgba(0,0,0,0.4);">N° ${item.numero_exhibicion}</span>` : ''}
         <img class="card-img-primary" src="${item.primaryImg}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo dorado transparente.png'">
         ${secondaryImgHtml}
