@@ -146,6 +146,7 @@ function renderCatalog(filter = 'all', searchQuery = '', subcategoria = '') {
     <article class="product-card reveal" data-category="${item.category}" data-id="${item.id}">
       <div class="card-media-wrap" onclick="openProductModal('${item.id}')">
         <span class="card-badge">${item.tag}</span>
+        ${item.videoUrl ? `<span class="card-badge" style="top:3.1rem; background:rgba(12,11,15,0.78); color:var(--gold-light); border:1px solid rgba(230,200,135,0.35); backdrop-filter:blur(6px);">▶ Video</span>` : ''}
         ${item.numero_exhibicion != null ? `<span class="card-badge card-badge-live" style="left:auto; right:1rem; background:rgba(212,175,55,0.9); color:#0c0b0f; font-weight:700; border:none; box-shadow:0 2px 8px rgba(0,0,0,0.4);">N° ${item.numero_exhibicion}</span>` : ''}
         <img class="card-img-primary" src="${item.primaryImg}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo dorado transparente.png'">
         ${secondaryImgHtml}
@@ -874,6 +875,14 @@ function openProductModal(productId, defaultTab = 'foto') {
       tabVideoBtn?.classList.add('active');
       paneFoto?.classList.remove('active');
       paneVideo?.classList.add('active');
+      if (videoEl && videoEl.src) {
+        if (videoPoster) videoPoster.style.display = 'none';
+        if (videoOverlay) videoOverlay.style.display = 'none';
+        videoEl.style.display = 'block';
+        videoEl.play().catch(err => {
+          console.warn('Auto-play preventivo:', err);
+        });
+      }
     } else {
       tabVideoBtn?.classList.remove('active');
       tabFotoBtn?.classList.add('active');
