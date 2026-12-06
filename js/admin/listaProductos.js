@@ -403,6 +403,7 @@ export function renderizarListaProductos() {
               <span class="badge-status ${p.activo ? 'badge-active' : 'badge-inactive'}">
                 ${p.activo ? 'Activo' : `En papelera · se elimina en ${diasRestantes} días`}
               </span>
+              ${p.video_url ? `<span class="badge-status" style="background:rgba(230,200,135,0.16); color:#fae8be; border:1px solid rgba(230,200,135,0.45);">▶ Video</span>` : ''}
             </div>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
