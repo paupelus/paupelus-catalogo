@@ -146,6 +146,7 @@ function renderCatalog(filter = 'all', searchQuery = '', subcategoria = '') {
     <article class="product-card reveal" data-category="${item.category}" data-id="${item.id}">
       <div class="card-media-wrap" onclick="openProductModal('${item.id}')">
         <span class="card-badge">${item.tag}</span>
+        ${(item.numero_exhibicion != null || (item.tag && /lace|vip|premium/i.test(item.tag))) ? `<span class="card-badge card-badge-xmas">🎄 Ideal para Regalo</span>` : ''}
         ${item.videoUrl ? `<span class="card-badge card-badge-video" onclick="event.stopPropagation(); openProductModal('${item.id}', 'video')" style="top:3.1rem; cursor:pointer; background:rgba(12,11,15,0.78); color:var(--gold-light); border:1px solid rgba(230,200,135,0.4); backdrop-filter:blur(6px);">▶ Video</span>` : ''}
         ${item.numero_exhibicion != null ? `<span class="card-badge card-badge-live" style="left:auto; right:1rem; background:rgba(212,175,55,0.9); color:#0c0b0f; font-weight:700; border:none; box-shadow:0 2px 8px rgba(0,0,0,0.4);">N° ${item.numero_exhibicion}</span>` : ''}
         <img class="card-img-primary" src="${item.primaryImg}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo dorado transparente.png'">
@@ -802,7 +803,8 @@ function orderProductViaWhatsApp(productId) {
     (specsText ? `✨ *Detalles:* ${specsText}\n` : '') +
     `💰 *Precio:* ${formatPrice(item.price)}\n\n` +
     (fullImgUrl ? `📸 *Foto:* ${fullImgUrl}\n` : '') +
-    `🔗 *Ver en catálogo:* ${directWebUrl}\n\n` +
+    `🔗 *Ver en catálogo:* ${directWebUrl}\n` +
+    `🎄 *Temporada Navidad:* ¿Tienen disponibilidad para entrega antes del 24 de diciembre / opción de regalo?\n\n` +
     `¿Me confirmas disponibilidad y cómo coordinamos el pago y despacho? ¡Muchas gracias!`;
 
   const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -1861,4 +1863,38 @@ window.closeTutorialModal = closeTutorialModal;
 window.addToCart = addToCart;
 window.updateCartQty = updateCartQty;
 window.orderProductViaWhatsApp = orderProductViaWhatsApp;
+
+// Registro de visitas para contador en vivo del panel admin
+(function iniciarContadorVisitas() {
+  try {
+    let sessionId = sessionStorage.getItem('paupelus_visit_id');
+    if (!sessionId) {
+      sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem('paupelus_visit_id', sessionId);
+    }
+
+    const pingVisita = () => {
+      fetch('/api/visitas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          pagina: window.location.pathname || '/'
+        }),
+        keepalive: true
+      }).catch(() => {});
+    };
+
+    pingVisita();
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pingVisita();
+      }
+    }, 60000);
+  } catch {
+    // Ignorar si sessionStorage no está disponible
+  }
+})();
 
