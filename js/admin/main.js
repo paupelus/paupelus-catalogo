@@ -1,3 +1,4 @@
+import { supabaseClient } from '../supabaseClient.js';
 import {
   mostrarPanel,
   mostrarLogin,
@@ -205,7 +206,13 @@ async function cargarContadorVisitas() {
   if (!elEnVivo || !elHoy || !elTotal) return;
 
   try {
-    const res = await fetch('/api/visitas', { credentials: 'include' });
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) return;
+
+    const res = await fetch('/api/visitas', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
     if (!res.ok) return;
     const data = await res.json();
     elEnVivo.textContent = String(data.enVivo ?? 0);
