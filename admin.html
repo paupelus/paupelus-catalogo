@@ -56,17 +56,22 @@
           <strong id="visitasEnVivo" style="font-size:1.15rem; color:#4ade80;">0</strong>
         </div>
         <div style="display:flex; align-items:center; gap:0.45rem;">
-          <span style="font-size:0.85rem; color:var(--text-secondary);">Hoy:</span>
+          <span style="font-size:0.85rem; color:var(--text-secondary);">Live / Hoy:</span>
           <strong id="visitasHoy" style="font-size:1.1rem; color:var(--gold-primary);">0</strong>
         </div>
         <div style="display:flex; align-items:center; gap:0.45rem;">
-          <span style="font-size:0.85rem; color:var(--text-secondary);">Total visitas:</span>
+          <span style="font-size:0.85rem; color:var(--text-secondary);">Total general:</span>
           <strong id="visitasTotal" style="font-size:1.1rem; color:var(--text-primary);">0</strong>
         </div>
       </div>
-      <button type="button" id="btnRefrescarVisitas" class="card-action-btn" style="flex:none; padding: 0.4rem 0.9rem; font-size:0.8rem;" title="Actualizar contador">
-        ↻ Actualizar
-      </button>
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <button type="button" id="btnReiniciarLive" class="card-action-btn" style="flex:none; padding: 0.4rem 0.9rem; font-size:0.8rem; border-color: rgba(230,200,135,0.45); color: var(--gold-primary);" title="Reiniciar contador diario / de live a 0">
+          ▶ Iniciar Live (0)
+        </button>
+        <button type="button" id="btnRefrescarVisitas" class="card-action-btn" style="flex:none; padding: 0.4rem 0.9rem; font-size:0.8rem;" title="Actualizar contador">
+          ↻ Actualizar
+        </button>
+      </div>
     </div>
 
     <!-- Navegación de Pestañas Principales del Panel -->

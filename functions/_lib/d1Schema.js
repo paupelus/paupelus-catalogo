@@ -61,6 +61,10 @@ const SCHEMA_STATEMENTS = [
     pagina TEXT NOT NULL DEFAULT 'index',
     ultima_actividad TEXT NOT NULL DEFAULT (datetime('now')),
     fecha_creacion TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS config_admin (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
   )`
 ];
 

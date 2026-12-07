@@ -231,6 +231,31 @@ function iniciarRefrescoVisitas() {
 
 document.getElementById('btnRefrescarVisitas')?.addEventListener('click', cargarContadorVisitas);
 
+document.getElementById('btnReiniciarLive')?.addEventListener('click', async () => {
+  if (!confirm('¿Reiniciar el contador "Live / Hoy" a 0? El "Total general" se mantendrá intacto.')) {
+    return;
+  }
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) return;
+
+    const res = await fetch('/api/visitas', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ action: 'reset' })
+    });
+    if (res.ok) {
+      await cargarContadorVisitas();
+    }
+  } catch {
+    // Silencioso
+  }
+});
+
 // 8. Inicialización al cargar
 (async function init() {
   const sesion = await revisarSesionActiva();
