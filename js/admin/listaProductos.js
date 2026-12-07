@@ -399,7 +399,9 @@ export function renderizarListaProductos() {
             <div class="product-meta">
               <span>${p.categoria}</span> | 
               ${p.color ? `<span>Color: <strong>${p.color}</strong></span> | ` : ''}
-              <span>${formatPrice(p.precio)}</span> | 
+              <span>${formatPrice(p.precio)}</span>
+            </div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-top:0.35rem;">
               <span class="badge-status ${p.activo ? 'badge-active' : 'badge-inactive'}">
                 ${p.activo ? 'Activo' : `En papelera · se elimina en ${diasRestantes} días`}
               </span>
