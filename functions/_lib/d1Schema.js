@@ -55,6 +55,12 @@ const SCHEMA_STATEMENTS = [
     telefono TEXT NOT NULL,
     notificado INTEGER NOT NULL DEFAULT 0,
     fecha_registro TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS visitas_pagina (
+    id TEXT PRIMARY KEY,
+    pagina TEXT NOT NULL DEFAULT 'index',
+    ultima_actividad TEXT NOT NULL DEFAULT (datetime('now')),
+    fecha_creacion TEXT NOT NULL DEFAULT (datetime('now'))
   )`
 ];
 

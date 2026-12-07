@@ -47,6 +47,28 @@
       </button>
     </div>
 
+    <!-- Contador de Visitas en Tiempo Real -->
+    <div id="visitasBar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; background: rgba(230,200,135,0.06); border: 1px solid rgba(230,200,135,0.22); border-radius: 12px; padding: 0.85rem 1.25rem; margin-bottom: 1.5rem;">
+      <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#4ade80; box-shadow:0 0 8px #4ade80;"></span>
+          <span style="font-size:0.85rem; color:var(--text-secondary);">En vivo ahora:</span>
+          <strong id="visitasEnVivo" style="font-size:1.15rem; color:#4ade80;">0</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <span style="font-size:0.85rem; color:var(--text-secondary);">Hoy:</span>
+          <strong id="visitasHoy" style="font-size:1.1rem; color:var(--gold-primary);">0</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <span style="font-size:0.85rem; color:var(--text-secondary);">Total visitas:</span>
+          <strong id="visitasTotal" style="font-size:1.1rem; color:var(--text-primary);">0</strong>
+        </div>
+      </div>
+      <button type="button" id="btnRefrescarVisitas" class="card-action-btn" style="flex:none; padding: 0.4rem 0.9rem; font-size:0.8rem;" title="Actualizar contador">
+        ↻ Actualizar
+      </button>
+    </div>
+
     <!-- Navegación de Pestañas Principales del Panel -->
     <div class="admin-main-tabs" style="display:flex; gap:0.6rem; margin-bottom:2rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; flex-wrap:wrap;">
       <button type="button" class="filter-btn active" id="tabNavProductos">Catálogo</button>

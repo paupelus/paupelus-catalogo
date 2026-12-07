@@ -195,11 +195,41 @@ inicializarGaleriaAdmin();
 inicializarTutorialesAdmin();
 inicializarBuscadorAdmin();
 
+// 7.5. Contador de visitas en tiempo real
+let intervaloVisitas = null;
+
+async function cargarContadorVisitas() {
+  const elEnVivo = document.getElementById('visitasEnVivo');
+  const elHoy = document.getElementById('visitasHoy');
+  const elTotal = document.getElementById('visitasTotal');
+  if (!elEnVivo || !elHoy || !elTotal) return;
+
+  try {
+    const res = await fetch('/api/visitas', { credentials: 'include' });
+    if (!res.ok) return;
+    const data = await res.json();
+    elEnVivo.textContent = String(data.enVivo ?? 0);
+    elHoy.textContent = String(data.hoy ?? 0);
+    elTotal.textContent = String(data.total ?? 0);
+  } catch {
+    // Silencioso para no interrumpir el panel
+  }
+}
+
+function iniciarRefrescoVisitas() {
+  cargarContadorVisitas();
+  if (intervaloVisitas) clearInterval(intervaloVisitas);
+  intervaloVisitas = setInterval(cargarContadorVisitas, 30000);
+}
+
+document.getElementById('btnRefrescarVisitas')?.addEventListener('click', cargarContadorVisitas);
+
 // 8. Inicialización al cargar
 (async function init() {
   const sesion = await revisarSesionActiva();
   if (sesion) {
     mostrarPanel();
+    iniciarRefrescoVisitas();
     await purgarProductosAntiguos();
     await cargarListaProductos();
     await cargarReels();
