@@ -34,7 +34,7 @@ import {
   obtenerProductoPorId,
   setCallbackEditar,
   inicializarBuscadorAdmin
-} from './listaProductos.js?v=2.2';
+} from './listaProductos.js?v=2.4';
 
 import {
   cargarReels,

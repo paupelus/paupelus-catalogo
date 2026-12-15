@@ -13,7 +13,7 @@ let listaProductosMemoria = [];
 let vistaActual = 'activos';
 let callbackEditar = null;
 let filtroBusqueda = '';
-let filtroSubcategoria = 'todos'; // 'todos' | 'live' | 'lacefront' | 'seminatural'
+let filtroSubcategoria = 'todos'; // 'todos' | 'disponibles' | 'agotados' | 'live' | 'lacefront' | 'seminatural'
 let buscadorInicializado = false;
 
 export function setCallbackEditar(fn) {
@@ -121,6 +121,12 @@ function coincideBusqueda(producto, query) {
   }
   if (['clasica', 'clasicas', 'seminatural', 'clasico', 'clasicos'].includes(qNormal)) {
     return esClasica;
+  }
+  if (['agotado', 'agotada', 'agotados', 'agotadas'].includes(qNormal)) {
+    return Boolean(producto.agotado);
+  }
+  if (['disponible', 'disponibles'].includes(qNormal)) {
+    return !producto.agotado;
   }
 
   const nombreNorm = normalizarTexto(producto.nombre);
@@ -297,8 +303,14 @@ export function renderizarListaProductos() {
       return vistaActual === 'activos' ? p.activo : !p.activo;
     });
 
-    // 1. Filtrado por Chip (Todos | En Vivo Hoy | Lace Front | Clásica)
+    // 1. Filtrado por Chip (Todos | Disponibles | Agotadas | En Vivo Hoy | Lace Front | Clásica)
     const itemsFiltradosChip = itemsBase.filter(p => {
+      if (filtroSubcategoria === 'disponibles') {
+        return !p.agotado;
+      }
+      if (filtroSubcategoria === 'agotados') {
+        return Boolean(p.agotado);
+      }
       if (filtroSubcategoria === 'live') {
         return p.numero_exhibicion != null && p.numero_exhibicion > 0;
       }
@@ -315,11 +327,16 @@ export function renderizarListaProductos() {
     const itemsAMostrar = itemsFiltradosChip.filter(p => coincideBusqueda(p, filtroBusqueda));
 
     // 3. Ordenamiento inteligente:
+    // Disponibles siempre primero, agotadas agrupadas al final para evitar envíos por error
     const qNormal = normalizarTexto(filtroBusqueda);
     const soloNumeroMatch = qNormal.match(/^(?:n[o°.]*|#|numero|num)?\s*(\d+)$/i);
     const numBuscado = soloNumeroMatch ? parseInt(soloNumeroMatch[1], 10) : null;
 
     itemsAMostrar.sort((a, b) => {
+      const agotA = a.agotado ? 1 : 0;
+      const agotB = b.agotado ? 1 : 0;
+      if (agotA !== agotB) return agotA - agotB;
+
       if (numBuscado !== null) {
         if (a.numero_exhibicion === numBuscado && b.numero_exhibicion !== numBuscado) return -1;
         if (b.numero_exhibicion === numBuscado && a.numero_exhibicion !== numBuscado) return 1;
@@ -341,6 +358,8 @@ export function renderizarListaProductos() {
         const total = itemsBase.length;
         const coincidencias = itemsAMostrar.length;
         const partesFiltro = [];
+        if (filtroSubcategoria === 'disponibles') partesFiltro.push('✅ Disponibles');
+        if (filtroSubcategoria === 'agotados') partesFiltro.push('🚫 Agotadas');
         if (filtroSubcategoria === 'live') partesFiltro.push('🎙️ En Vivo Hoy');
         if (filtroSubcategoria === 'lacefront') partesFiltro.push('Lace Front');
         if (filtroSubcategoria === 'seminatural') partesFiltro.push('Pelucas Clásicas');
@@ -387,14 +406,16 @@ export function renderizarListaProductos() {
         ? `<span class="badge-status badge-exhibicion" title="Número exhibido en Live">N° ${p.numero_exhibicion} en Live</span>`
         : '';
 
+      const esAgotado = Boolean(p.agotado);
+
       return `
-        <div class="product-row" data-id="${p.id}">
+        <div class="product-row${esAgotado ? ' is-agotado' : ''}" data-id="${p.id}">
           <img src="${p.foto_url}" alt="${p.nombre}" class="product-thumb" onerror="this.onerror=null; this.src='logo dorado transparente.png'">
           <div class="product-info">
             <h4 style="display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem;">
               <span>${p.nombre}</span>
               ${badgeExhibicionHtml}
-              ${p.agotado ? `<span class="badge-status badge-inactive" style="font-size:0.65rem;">AGOTADO</span>` : ''}
+              ${esAgotado ? `<span class="badge-status badge-agotado-prominente">🚫 AGOTADA</span>` : ''}
             </h4>
             <div class="product-meta">
               <span>${p.categoria}</span> | 
@@ -409,19 +430,19 @@ export function renderizarListaProductos() {
             </div>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <input type="number" class="input-numero-exhibicion" data-id="${p.id}" data-original-val="${p.numero_exhibicion ?? ''}" value="${p.numero_exhibicion ?? ''}" placeholder="N°" min="1" step="1" title="Número de Exhibición en Live (1 - 14)">
-            <button class="card-action-btn btn-copiar-link" data-id="${p.id}">
-              🔗 Copiar link
+            <input type="number" class="input-numero-exhibicion" data-id="${p.id}" data-original-val="${p.numero_exhibicion ?? ''}" value="${p.numero_exhibicion ?? ''}" placeholder="N°" min="1" step="1" ${esAgotado ? 'disabled title="Producto agotado: márcalo disponible para asignar N° en Live"' : 'title="Número de Exhibición en Live (1 - 14)"'}>
+            <button class="card-action-btn btn-copiar-link${esAgotado ? ' btn-bloqueado-agotado' : ''}" data-id="${p.id}" ${esAgotado ? 'disabled title="Producto agotado: bloqueado para evitar envíos por error"' : ''}>
+              ${esAgotado ? '🚫 Link' : '🔗 Copiar link'}
             </button>
-            <button class="card-action-btn btn-copiar-ficha" data-id="${p.id}" title="Copiar ficha de venta lista para WhatsApp">
-              📲 Ficha WhatsApp
+            <button class="card-action-btn btn-copiar-ficha${esAgotado ? ' btn-bloqueado-agotado' : ''}" data-id="${p.id}" ${esAgotado ? 'disabled title="Producto agotado: bloqueado para evitar envíos por error"' : 'title="Copiar ficha de venta lista para WhatsApp"'}>
+              ${esAgotado ? '🚫 Ficha' : '📲 Ficha WhatsApp'}
             </button>
             <button class="card-action-btn btn-editar-prod" data-id="${p.id}">
               Editar
             </button>
             ${p.activo ? `
-              <button class="card-action-btn btn-toggle-agotado" data-id="${p.id}" data-agotado="${Boolean(p.agotado)}">
-                ${p.agotado ? 'Marcar disponible' : 'Marcar agotado'}
+              <button class="card-action-btn btn-toggle-agotado" data-id="${p.id}" data-agotado="${esAgotado}">
+                ${esAgotado ? 'Marcar disponible' : 'Marcar agotado'}
               </button>
               <button class="card-action-btn btn-toggle-status" data-id="${p.id}" data-activo="false">
                 Eliminar
@@ -518,6 +539,8 @@ export function renderizarListaProductos() {
       btn.addEventListener('click', async (e) => {
         const btnEl = e.currentTarget;
         const id = btnEl.getAttribute('data-id');
+        const prod = listaProductosMemoria.find(item => String(item.id) === String(id));
+        if (btnEl.disabled || prod?.agotado) return;
         const url = `${window.location.origin}/?producto=${id}`;
         const copiado = await copiarTextoAlPortapapeles(url);
         mostrarFeedbackCopia(btnEl, copiado, '✅ Copiado', '🔗 Copiar link');
@@ -530,7 +553,7 @@ export function renderizarListaProductos() {
         const btnEl = e.currentTarget;
         const id = btnEl.getAttribute('data-id');
         const p = listaProductosMemoria.find(item => String(item.id) === String(id));
-        if (!p) return;
+        if (!p || btnEl.disabled || p.agotado) return;
 
         let tagLabel = 'Peluca';
         if (p.categoria === 'pelucas') {
@@ -582,13 +605,18 @@ export function renderizarListaProductos() {
       btn.addEventListener('click', async (e) => {
         const id = e.currentTarget.getAttribute('data-id');
         const valorActual = e.currentTarget.getAttribute('data-agotado') === 'true';
+        const nuevoAgotado = !valorActual;
         btn.disabled = true;
         btn.innerText = valorActual ? 'Activando...' : 'Agotando...';
+
+        const payload = nuevoAgotado
+          ? { agotado: true, numero_exhibicion: null }
+          : { agotado: false };
 
         try {
           const { error: errAgotado } = await supabaseClient
             .from('productos')
-            .update({ agotado: !valorActual })
+            .update(payload)
             .eq('id', id);
 
           if (errAgotado) throw errAgotado;

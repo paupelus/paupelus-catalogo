@@ -6,7 +6,7 @@
   <title>Paupelus Admin | Gestión de Catálogo</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/header.css">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin.css?v=2.4">
   <link rel="icon" type="image/png" href="logo dorado transparente.png">
 </head>
 <body>
@@ -189,10 +189,12 @@
         <button type="button" id="adminSearchClear" class="admin-search-clear" title="Borrar búsqueda" aria-label="Limpiar búsqueda" style="display:none;">✕</button>
       </div>
 
-      <!-- Filtros Rápidos (En Vivo Hoy, Lace Front, Clásicas) -->
+      <!-- Filtros Rápidos (En Vivo Hoy, Disponibles, Agotadas, Lace Front, Clásicas) -->
       <div class="admin-quick-filters" id="adminQuickFilters">
         <span class="quick-filters-label">Filtros:</span>
         <button type="button" class="quick-filter-chip active" data-filter="todos">Todos</button>
+        <button type="button" class="quick-filter-chip chip-disponibles" data-filter="disponibles">✅ Disponibles</button>
+        <button type="button" class="quick-filter-chip chip-agotados" data-filter="agotados">🚫 Agotadas</button>
         <button type="button" class="quick-filter-chip chip-live" data-filter="live">🎙️ En Vivo Hoy</button>
         <button type="button" class="quick-filter-chip" data-filter="lacefront">Peluca Lace Front</button>
         <button type="button" class="quick-filter-chip" data-filter="seminatural">Peluca Clásica</button>
@@ -573,6 +575,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/admin/main.js?v=2.3"></script>
+  <script type="module" src="js/admin/main.js?v=2.4"></script>
 </body>
 </html>
