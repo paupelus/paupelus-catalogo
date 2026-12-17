@@ -64,13 +64,15 @@ const tabActivos = document.getElementById('tabActivos');
 const tabPapelera = document.getElementById('tabPapelera');
 
 // Pestañas principales del panel admin
-const tabNavProductos = document.getElementById('tabNavProductos');
+const tabNavCatalogo = document.getElementById('tabNavCatalogo');
+const tabNavConfiguracion = document.getElementById('tabNavConfiguracion');
 const tabNavReels = document.getElementById('tabNavReels');
 const tabNavGaleria = document.getElementById('tabNavGaleria');
 const tabNavTutoriales = document.getElementById('tabNavTutoriales');
 const tabNavLives = document.getElementById('tabNavLives');
 
-const panelSeccionProductos = document.getElementById('panelSeccionProductos');
+const seccionCatalogo = document.getElementById('seccionCatalogo');
+const seccionConfiguracion = document.getElementById('seccionConfiguracion');
 const seccionReels = document.getElementById('seccionReels');
 const seccionGaleria = document.getElementById('seccionGaleria');
 const seccionTutoriales = document.getElementById('seccionTutoriales');
@@ -78,7 +80,8 @@ const seccionAvisarLive = document.getElementById('seccionAvisarLive');
 
 function cambiarPestanaPrincipal(pestana) {
   const tabs = [
-    { btn: tabNavProductos, el: panelSeccionProductos, id: 'productos' },
+    { btn: tabNavCatalogo, el: seccionCatalogo, id: 'catalogo' },
+    { btn: tabNavConfiguracion, el: seccionConfiguracion, id: 'configuracion' },
     { btn: tabNavReels, el: seccionReels, id: 'reels' },
     { btn: tabNavGaleria, el: seccionGaleria, id: 'galeria' },
     { btn: tabNavTutoriales, el: seccionTutoriales, id: 'tutoriales' },
@@ -98,7 +101,8 @@ function cambiarPestanaPrincipal(pestana) {
   }
 }
 
-tabNavProductos?.addEventListener('click', () => cambiarPestanaPrincipal('productos'));
+tabNavCatalogo?.addEventListener('click', () => cambiarPestanaPrincipal('catalogo'));
+tabNavConfiguracion?.addEventListener('click', () => cambiarPestanaPrincipal('configuracion'));
 tabNavReels?.addEventListener('click', () => cambiarPestanaPrincipal('reels'));
 tabNavGaleria?.addEventListener('click', () => cambiarPestanaPrincipal('galeria'));
 tabNavTutoriales?.addEventListener('click', () => cambiarPestanaPrincipal('tutoriales'));
@@ -186,6 +190,7 @@ setCallbackEditar(async (id) => {
     setProcessStatus('Sin foto previa registrada.');
   }
 
+  cambiarPestanaPrincipal('configuracion');
   scrollAlFormulario();
 });
 

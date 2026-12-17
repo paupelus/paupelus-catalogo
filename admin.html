@@ -76,17 +76,55 @@
 
     <!-- Navegación de Pestañas Principales del Panel -->
     <div class="admin-main-tabs" style="display:flex; gap:0.6rem; margin-bottom:2rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; flex-wrap:wrap;">
-      <button type="button" class="filter-btn active" id="tabNavProductos">Catálogo</button>
+      <button type="button" class="filter-btn active" id="tabNavCatalogo">Gestión de Catálogo</button>
+      <button type="button" class="filter-btn" id="tabNavConfiguracion">Catálogo</button>
       <button type="button" class="filter-btn" id="tabNavReels">Reels ("En Acción")</button>
       <button type="button" class="filter-btn" id="tabNavGaleria">Galería</button>
       <button type="button" class="filter-btn" id="tabNavTutoriales">Tutoriales</button>
       <button type="button" class="filter-btn" id="tabNavLives">Avisar Live</button>
     </div>
 
-    <!-- Pestaña 1: Catálogo (Nuevo Producto + Gestión de Productos) -->
-    <div id="panelSeccionProductos">
-    <!-- Formulario de Creación de Producto -->
-    <section class="admin-card">
+    <!-- Pestaña 1: Gestión de Catálogo (Lista y Papelera de Productos) -->
+    <section class="admin-card" id="seccionCatalogo">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+        <h2 style="margin:0;">Gestión de Catálogo</h2>
+        <div class="admin-tabs" style="display:flex; gap:0.5rem; margin:0;">
+          <button id="tabActivos" class="filter-btn active">Productos</button>
+          <button id="tabPapelera" class="filter-btn">Papelera</button>
+        </div>
+      </div>
+
+      <!-- Buscador Rápido en Vivo (por Nombre o N° de Exhibición) -->
+      <div class="admin-search-wrap">
+        <svg class="admin-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="adminSearchInput" class="admin-search-input" placeholder="Buscar por nombre o N° en vivo (1 - 14)..." autocomplete="off" spellcheck="false">
+        <button type="button" id="adminSearchClear" class="admin-search-clear" title="Borrar búsqueda" aria-label="Limpiar búsqueda" style="display:none;">✕</button>
+      </div>
+
+      <!-- Filtros Rápidos (En Vivo Hoy, Disponibles, Agotadas, Lace Front, Clásicas) -->
+      <div class="admin-quick-filters" id="adminQuickFilters">
+        <span class="quick-filters-label">Filtros:</span>
+        <button type="button" class="quick-filter-chip active" data-filter="todos">Todos</button>
+        <button type="button" class="quick-filter-chip chip-disponibles" data-filter="disponibles">✅ Disponibles</button>
+        <button type="button" class="quick-filter-chip chip-agotados" data-filter="agotados">🚫 Agotadas</button>
+        <button type="button" class="quick-filter-chip chip-live" data-filter="live">🎙️ En Vivo Hoy</button>
+        <button type="button" class="quick-filter-chip" data-filter="lacefront">Peluca Lace Front</button>
+        <button type="button" class="quick-filter-chip" data-filter="seminatural">Peluca Clásica</button>
+      </div>
+
+      <div id="adminSearchMeta" class="admin-search-meta" style="display:none;">
+        <span id="adminSearchCount" class="admin-search-count"></span>
+      </div>
+
+      <div id="listaProductos">
+        <p style="color:var(--text-muted); font-size:0.9rem;">Cargando lista...</p>
+      </div>
+    </section>
+
+    <!-- Pestaña 2: Catálogo (Nuevo Producto, Fotos, Videos y Características) -->
+    <section class="admin-card" id="seccionConfiguracion" style="display:none;">
       <h2>Nuevo Producto</h2>
       <form id="productForm">
         <div class="form-grid">
@@ -169,46 +207,6 @@
         <div id="panelMsg" class="admin-msg"></div>
       </form>
     </section>
-
-    <!-- Lista y Papelera de Productos -->
-    <section class="admin-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
-        <h2 style="margin:0;">Gestión de Catálogo</h2>
-        <div class="admin-tabs" style="display:flex; gap:0.5rem; margin:0;">
-          <button id="tabActivos" class="filter-btn active">Productos</button>
-          <button id="tabPapelera" class="filter-btn">Papelera</button>
-        </div>
-      </div>
-
-      <!-- Buscador Rápido en Vivo (por Nombre o N° de Exhibición) -->
-      <div class="admin-search-wrap">
-        <svg class="admin-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="adminSearchInput" class="admin-search-input" placeholder="Buscar por nombre o N° en vivo (1 - 14)..." autocomplete="off" spellcheck="false">
-        <button type="button" id="adminSearchClear" class="admin-search-clear" title="Borrar búsqueda" aria-label="Limpiar búsqueda" style="display:none;">✕</button>
-      </div>
-
-      <!-- Filtros Rápidos (En Vivo Hoy, Disponibles, Agotadas, Lace Front, Clásicas) -->
-      <div class="admin-quick-filters" id="adminQuickFilters">
-        <span class="quick-filters-label">Filtros:</span>
-        <button type="button" class="quick-filter-chip active" data-filter="todos">Todos</button>
-        <button type="button" class="quick-filter-chip chip-disponibles" data-filter="disponibles">✅ Disponibles</button>
-        <button type="button" class="quick-filter-chip chip-agotados" data-filter="agotados">🚫 Agotadas</button>
-        <button type="button" class="quick-filter-chip chip-live" data-filter="live">🎙️ En Vivo Hoy</button>
-        <button type="button" class="quick-filter-chip" data-filter="lacefront">Peluca Lace Front</button>
-        <button type="button" class="quick-filter-chip" data-filter="seminatural">Peluca Clásica</button>
-      </div>
-
-      <div id="adminSearchMeta" class="admin-search-meta" style="display:none;">
-        <span id="adminSearchCount" class="admin-search-count"></span>
-      </div>
-
-      <div id="listaProductos">
-        <p style="color:var(--text-muted); font-size:0.9rem;">Cargando lista...</p>
-      </div>
-    </section>
-    </div>
 
     <!-- Gestión de Reels ("Paupelus en Acción") -->
     <section class="admin-card" id="seccionReels" style="display:none;">
@@ -575,6 +573,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/admin/main.js?v=2.4"></script>
+  <script type="module" src="js/admin/main.js?v=2.6"></script>
 </body>
 </html>
